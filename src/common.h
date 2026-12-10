@@ -5,6 +5,7 @@
 #include <gb/cgb.h>
 #include <stdint.h>
 #include <string.h>
+#include "config.h"
 
 // ---------------------------------------------------------------- input
 extern uint8_t keys, keys_new, keys_rep;
@@ -98,7 +99,10 @@ typedef struct {
 } save_t;
 extern save_t sv;
 void save_load(void);
-void save_write(void);
+void save_write(void);       // persist now (checkpoint)
+void save_dirty(void);       // state changed: SRAM saves now, flash saves later
+void save_tick(void);        // call once per second of play (flash autosave)
+uint8_t save_available(void);
 
 // ---------------------------------------------------------------- game
 extern uint8_t last_result_time_valid;

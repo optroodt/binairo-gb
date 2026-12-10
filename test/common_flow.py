@@ -1,17 +1,20 @@
 import sys; sys.path.insert(0,'test')
 from harness import H
 import re
-_A=None
+_SYMS={}
+def sym_of(rom, name):
+    if rom not in _SYMS:
+        d={}
+        for l in open(rom[:-3]+'.noi'):
+            p=l.split()
+            if len(p)==3 and p[0]=='DEF': d[p[1]]=int(p[2],16)
+        _SYMS[rom]=d
+    return _SYMS[rom][name]
 def scene(h):
-    global _A
-    if _A is None:
-        m=re.search(r'([0-9A-F]{8})  _cur_scen', open('binairo.map').read()); _A=int(m.group(1),16)
-    return h.mem(_A)
-def sym(name):
-    m=re.search(r'([0-9A-F]{8})  %s'%name, open('binairo.map').read()); return int(m.group(1),16)
+    return h.mem(sym_of(h.rom,'_cur_scene'))
 def cells_full(h):
-    a=sym('_cell ')
-    n=6 if h.mem(sym('_N '))==6 else 8
+    a=sym_of(h.rom,'_cell')
+    n=6 if h.mem(sym_of(h.rom,'_N'))==6 else 8
     return all(h.mem(a+r*8+c) for r in range(n) for c in range(n))
 def in_bitmap(h): return scene(h) in (0,1,3,4)
 def finish_tutorial(h):

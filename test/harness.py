@@ -3,6 +3,7 @@ from pyboy import PyBoy
 
 class H:
     def __init__(self, rom="binairo.gb", cgb=False, outdir="build/shots"):
+        self.rom = rom
         self.pb = PyBoy(rom, window="null", cgb=cgb, sound_emulated=False)
         self.pb.set_emulation_speed(0)
         self.out = outdir

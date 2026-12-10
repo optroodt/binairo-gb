@@ -52,7 +52,8 @@ uint8_t scene_title(void) {
     surf_fill(&fb, 0, 15, 160, 1, 3);
     surf_fill(&fb, 0, 87, 160, 1, 3);
     surf_tiles(&fb, (20 - LOGO_W) >> 1, 5, LOGO_W, LOGO_H, logo_tiles);
-    surf_text_c(&fb, 80, 136, "After Binairo for Playdate", 2, 0);
+    if (save_available()) surf_text_c(&fb, 80, 136, "After Binairo for Playdate", 2, 0);
+    else surf_text_c(&fb, 80, 136, "No save chip found: not saving", 3, 0);
     fb_upload(0, 18);
     title_start_text(1);
     screen_on();
@@ -244,13 +245,13 @@ uint8_t scene_pause(void) {
                 if (keys_rep & J_LEFT) sv.theme = (sv.theme + 3) & 3;
                 else sv.theme = (sv.theme + 1) & 3;
                 cur_theme = sv.theme;
-                save_write();
+                save_dirty();
                 sfx_set(1);
                 pause_draw(sel);
                 break;
             case 3:
                 sv.sfx ^= 1;
-                save_write();
+                save_dirty();
                 sfx_set(1);
                 pause_draw(sel);
                 break;
@@ -259,6 +260,7 @@ uint8_t scene_pause(void) {
             if (r != 0xFF) sfx_page();
         }
     }
+    save_write();
     fade_out();
     return r;
 }

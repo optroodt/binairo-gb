@@ -271,7 +271,7 @@ static void save_progress(void) {
     sv.res_puz[gmode] = puz_index;
     sv.res_time[gmode] = secs;
     memcpy(sv.res_cells[gmode], cell, 64);
-    save_write();
+    save_dirty();
 }
 
 // ------------------------------------------------------------ panel
@@ -339,6 +339,7 @@ static void tick_timer(void) {
     if (++frames >= 60) {
         frames = 0;
         if (secs < 5999) secs++;
+        save_tick();
         if (!tut || tut_step >= 5) hud_time();
     }
 }
@@ -663,6 +664,7 @@ uint8_t scene_game(uint8_t tutorial, uint8_t resume) {
         load_puzzle(puzzle_ptr(gmode, puz_index));
         sv.started[gmode]++;
         save_progress();
+        save_write();   // starting a puzzle is a checkpoint
     }
     cur_r = cur_c = 0;
     // start the cursor on the first free cell
@@ -794,6 +796,7 @@ uint8_t scene_game(uint8_t tutorial, uint8_t resume) {
         if (keys_new & J_START) {
             fade_out();
             HIDE_SPRITES;
+            save_write();
             act = scene_pause();
             cur_scene = tut ? SC_TUTORIAL : SC_GAME;
             if (act == 2) { if (tut) cur_theme = saved_theme; return SC_HOME; }
